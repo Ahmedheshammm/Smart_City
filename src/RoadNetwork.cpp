@@ -6,6 +6,137 @@
 #include <unordered_set>
 #include <algorithm>
 #include <stack>
+#include <iostream>
+
+void RoadNetwork::addEdge(int from, int to, double weight)
+{
+    adjList[from].emplace_back(to, weight);
+}
+void RoadNetwork::removeEdge(int from, int to)
+{
+    auto it = adjList.find(from);
+    if (it == adjList.end())
+        return;
+
+    auto &neighbors = adjList[from];
+    neighbors.erase(std::remove_if(neighbors.begin(), neighbors.end(),
+                                   [to](const std::pair<int, double> &p)
+                                   { return p.first == to; }),
+                    neighbors.end());
+}
+bool RoadNetwork::hasEdge(int from, int to) const
+{
+    auto it = adjList.find(from);
+    if (it == adjList.end())
+        return false;
+    for (const auto &[neighbor, weight] : it->second)
+    {
+        if (neighbor == to)
+            return true;
+    }
+    return false;
+}
+double RoadNetwork::getEdgeWeight(int from, int to) const
+{
+    auto it = adjList.find(from);
+    if (it == adjList.end())
+        return -1.0;
+    for (const auto &[neighbor, weight] : it->second)
+    {
+        if (neighbor == to)
+            return weight;
+    }
+    return -1.0;
+}
+
+void RoadNetwork::updateEdgeWeight(int from, int to, double new_weight)
+{
+    auto it = adjList.find(from);
+    if (it == adjList.end())
+        return;
+    for (auto &[neighbor, weight] : it->second)
+    {
+        if (neighbor == to)
+        {
+            weight = new_weight;
+            return;
+        }
+    }
+}
+
+std::vector<int> RoadNetwork::getAllNodes() const
+{
+    std::vector<int> nodes;
+    for (const auto &[node, neighbors] : adjList)
+    {
+        nodes.push_back(node);
+    }
+    return nodes;
+}
+
+std::vector<int> RoadNetwork::getAllNeighbors(int node) const
+{
+    std::vector<int> neighbors;
+    auto it = adjList.find(node);
+    if (it == adjList.end())
+        return neighbors;
+    for (const auto &[neighbor, weight] : it->second)
+    {
+        neighbors.push_back(neighbor);
+    }
+    return neighbors;
+}
+int RoadNetwork::getNodeCount() const
+{
+    return adjList.size();
+}
+int RoadNetwork::getEdgeCount() const
+{
+    int count = 0;
+    for (const auto &[node, neighbors] : adjList)
+    {
+        count += neighbors.size();
+    }
+    return count;
+}
+int RoadNetwork::getInDegree(int node) const
+{
+    int degree = 0;
+    for (const auto &[fromNode, neighbors] : adjList)
+    {
+        for (const auto &[neighbor, weight] : neighbors)
+        {
+            if (neighbor == node)
+            {
+                degree++;
+            }
+        }
+    }
+    return degree;
+}
+int RoadNetwork::getOutDegree(int node) const
+{
+    auto it = adjList.find(node);
+    if (it == adjList.end())
+        return 0;
+    return it->second.size();
+}
+
+void RoadNetwork::clear()
+{
+    adjList.clear();
+}
+void RoadNetwork::print() const
+{
+    for (const auto &[node, neighbors] : adjList)
+    {
+        std::cout << "Node" << node << ":";
+        for (const auto &[neighbor, weight] : neighbors)
+        {
+            std::cout << " -> (Node: " << neighbor << ", Weight: " << weight << ")";
+        }
+    }
+}
 
 void RoadNetwork::dfsUtil(int node, std::unordered_set<int> &visited)
 {
